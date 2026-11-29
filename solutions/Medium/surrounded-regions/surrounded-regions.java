@@ -1,41 +1,44 @@
 class Solution {
-    private void dfs(int i, int j, int m, int n, char[][] board, int[][] visited) {
-        if (i < 0 || i >= m || j < 0 || j >= n || visited[i][j] != 0 || board[i][j] != 'O') {
+    private void dfs(char[][] board, boolean[][] vis, int m, int n, int i, int j) {
+        if (i < 0 || i >= m || j < 0 || j >= n || board[i][j] == 'X' || vis[i][j] == true) {
             return;
         }
-        visited[i][j] = 1;
-        dfs(i + 1, j, m, n, board, visited);
-        dfs(i - 1, j, m, n, board, visited);
-        dfs(i, j + 1, m, n, board, visited);
-        dfs(i, j - 1, m, n, board, visited);
-    }
 
+        vis[i][j] = true;
+
+        dfs(board, vis, m, n, i - 1, j);
+        dfs(board, vis, m, n, i + 1, j);
+        dfs(board, vis, m, n, i, j - 1);
+        dfs(board, vis, m, n, i, j + 1);
+    }
     public void solve(char[][] board) {
         int m = board.length;
         int n = board[0].length;
-        int[][] visited = new int[m][n];
 
+        boolean[][] vis = new boolean[m][n];
+
+        //first and last column
         for (int i = 0; i < m; i++) {
-            if (visited[i][0] == 0 && board[i][0] == 'O') {
-                dfs(i, 0, m, n, board, visited);
+            if (board[i][0] == 'O' && vis[i][0] == false) {
+                dfs(board, vis, m, n, i, 0);
             }
-            if (visited[i][n - 1] == 0 && board[i][n - 1] == 'O') {
-                dfs(i, n - 1, m, n, board, visited);
+            if (board[i][n - 1] == 'O' && vis[i][n - 1] == false) {
+                dfs(board, vis, m, n, i, n - 1);
             }
         }
-
+        // 2.first and last rows
         for (int j = 0; j < n; j++) {
-            if (visited[0][j] == 0 && board[0][j] == 'O') {
-                dfs(0, j, m, n, board, visited);
+            if (board[0][j] == 'O' && vis[0][j] == false) {
+                dfs(board, vis, m, n, 0, j);
             }
-            if (visited[m - 1][j] == 0 && board[m - 1][j] == 'O') {
-                dfs(m - 1, j, m, n, board, visited);
+            if (board[m - 1][j] == 'O' && vis[m - 1][j] == false) {
+                dfs(board, vis, m, n, m - 1, j);
             }
         }
 
         for (int i = 0; i < m; i++) {
             for (int j = 0; j < n; j++) {
-                if (visited[i][j] == 0 && board[i][j] == 'O') {
+                if (board[i][j] == 'O' && vis[i][j] == false) {
                     board[i][j] = 'X';
                 }
             }
