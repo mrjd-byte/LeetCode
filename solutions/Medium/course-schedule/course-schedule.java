@@ -1,22 +1,6 @@
 class Solution {
-    private boolean isCycle(ArrayList<ArrayList<Integer>> adj, boolean[] visited, boolean[] inPath, int node) {
-        visited[node] = true;
-        inPath[node] = true;
-
-        for (int neighbor : adj.get(node)) {
-            if (visited[neighbor] == false) {
-                if (isCycle(adj, visited, inPath, neighbor)) {
-                    return true;
-                }
-            } else if (inPath[neighbor] == true) {
-                return true;
-            }
-        }
-        inPath[node] = false;
-        return false;
-    }
-
     public boolean canFinish(int numCourses, int[][] prerequisites) {
+        //create adjacency list
         ArrayList<ArrayList<Integer>> adj = new ArrayList<>();
 
         for (int i = 0; i < numCourses; i++) {
@@ -27,16 +11,35 @@ class Solution {
             adj.get(p[1]).add(p[0]);
         }
 
-        boolean[] visited = new boolean[numCourses];
-        boolean[] inPath = new boolean[numCourses];
+        //topological-sort logic
+        int[] indegree = new int[numCourses];
+        for (int node = 0; node < numCourses; node++) {
+            for (int neighbor : adj.get(node)) {
+                indegree[neighbor]++;
+            }
+        }
 
-        for (int i = 0; i < numCourses; i++) {
-            if (visited[i] == false) {
-                if (isCycle(adj, visited, inPath, i)) {
-                    return false;
+        Queue<Integer> q = new LinkedList<>();
+        for (int node = 0; node < numCourses; node++) {
+            if (indegree[node] == 0) {
+                q.offer(node);
+            }
+        }
+
+        int processed = 0;
+
+        while (!q.isEmpty()) {
+            int node = q.poll();
+            processed++;
+
+            for (int neighbor : adj.get(node)) {
+                indegree[neighbor]--;
+
+                if (indegree[neighbor] == 0) {
+                    q.offer(neighbor);
                 }
             }
         }
-        return true;
+        return processed == numCourses;
     }
 }
