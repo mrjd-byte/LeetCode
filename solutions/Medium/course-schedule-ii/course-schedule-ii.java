@@ -1,46 +1,49 @@
 class Solution {
     public int[] findOrder(int numCourses, int[][] prerequisites) {
-        List<List<Integer>> adjList = new ArrayList<>();
+        List<List<Integer>> adj = new ArrayList<>();
+
         for (int i = 0; i < numCourses; i++) {
-            adjList.add(new ArrayList<>());
+            adj.add(new ArrayList<>());
         }
 
         for (int[] p : prerequisites) {
-            adjList.get(p[1]).add(p[0]);
+            adj.get(p[1]).add(p[0]);
         }
 
         int[] indegree = new int[numCourses];
         for (int i = 0; i < numCourses; i++) {
-            for (int it : adjList.get(i)) {
-                indegree[it]++;
+            for (int node : adj.get(i)) {
+                indegree[node]++;
             }
         }
 
-        Queue<Integer> queue = new LinkedList<>();
+        Queue<Integer> q = new LinkedList<>();
         for (int i = 0; i < numCourses; i++) {
             if (indegree[i] == 0) {
-                queue.offer(i);
+                q.offer(i);
             }
         }
+
         int[] topo = new int[numCourses];
         int i = 0;
         int processed = 0;
-        while (!queue.isEmpty()) {
-            int node = queue.poll();
-            topo[i++] = node;
+        while(!q.isEmpty()) {
+            int node = q.poll();
+            topo[i] = node;
+            i++;
             processed++;
 
-            for(int it : adjList.get(node)) {
-                indegree[it]--;
-                if (indegree[it] == 0) {
-                    queue.offer(it);
+            for (int neighbor : adj.get(node)) {
+                indegree[neighbor]--;
+
+                if (indegree[neighbor] == 0) {
+                    q.offer(neighbor);
                 }
             }
         }
-
         if (processed != numCourses) {
-            return new int[] {};
+            return new int[]{};
         }
-        return topo;    
+        return topo;
     }
 }
