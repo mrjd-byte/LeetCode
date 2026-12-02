@@ -1,45 +1,45 @@
 class Solution {
     public int shortestPathBinaryMatrix(int[][] grid) {
-        int n = grid.length;
+        int m = grid.length;
+        int n = grid[0].length;
 
-        if (grid[0][0] != 0 || grid[n - 1][n - 1] != 0) {
+        Queue<int[]> q = new LinkedList<>();
+        int[][] distance = new int[m][n];
+
+        for (int[] row : distance) {
+            Arrays.fill(row, Integer.MAX_VALUE);
+        }
+
+        int[] dRow = {-1, 0, 1, 0, 1, -1, -1, 1};
+        int[] dCol = {0, 1, 0, -1, 1, 1, -1, -1};
+
+        distance[0][0] = 1;
+        q.offer(new int[]{0, 0, 1}); // {row, col, distance}
+
+        if (grid[0][0] == 1 || grid[m - 1][n - 1] == 1) {
             return -1;
         }
 
-        int[][] directions = { { -1, -1 }, { -1, 0 }, { -1, 1 }, { 0, -1 }, { 0, 1 }, { 1, -1 }, { 1, 0 }, { 1, 1 } };
+        while(!q.isEmpty()) {
+            int[] cell = q.poll();
+            int row = cell[0];
+            int col = cell[1];
+            int curDistance = cell[2];
 
-        Queue<int[]> queue = new LinkedList<>();
-        boolean[][] visited = new boolean[n][n];
-
-        queue.add(new int[] { 0, 0, 1 });
-        visited[0][0] = true;
-
-        while (!queue.isEmpty()) {
-            int[] curr = queue.poll();
-
-            int row = curr[0];
-            int col = curr[1];
-            int distance = curr[2];
-
-            if (row == n - 1 && col == n - 1) {
-                return distance;
+            if (row == m - 1 && col == n - 1) {
+                return curDistance;
             }
 
-            for (int[] dir : directions) {
-                int nr = row + dir[0];
-                int nc = col + dir[1];
+            for (int dir = 0; dir < 8; dir++) {
+                int nextRow = row + dRow[dir];
+                int nextCol = col + dCol[dir];
 
-                if (nr >= 0 && nr < n &&
-                        nc >= 0 && nc < n &&
-                        grid[nr][nc] == 0 &&
-                        !visited[nr][nc]) {
-
-                    visited[nr][nc] = true;
-                    queue.add(new int[] { nr, nc, distance + 1 });
+                if (nextRow >= 0 && nextRow < m && nextCol >= 0 && nextCol < n && grid[nextRow][nextCol] == 0 && distance[nextRow][nextCol] == Integer.MAX_VALUE) {
+                    distance[nextRow][nextCol] = curDistance + 1;
+                    q.add(new int[]{nextRow, nextCol, distance[nextRow][nextCol]});
                 }
             }
         }
-
         return -1;
     }
 }
